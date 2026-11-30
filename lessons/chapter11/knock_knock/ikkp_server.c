@@ -110,27 +110,32 @@ int main() {
       error("Can't open secondary socket");
     }
 
-    if (say(connect_d, "Internet Knock-Knock Protocol Server\r\nVersion "
-                       "1.0\r\nKnock! Knock!\r\n") != -1) {
-      char response[50];
-      if (read_in(connect_d, response, 14) > 0) {
-        if (strcasecmp("Who's there?", response) == 0) {
-          if (say(connect_d, "Oscar\r\n") != -1) {
-            if (read_in(connect_d, response, 12) >= 0) {
-              if (strcasecmp("Oscar who?", response) == 0) {
-                say(connect_d,
-                    "Oscar silly question, you get a silly answer\r\n");
-              } else
-                say(connect_d, "You should say: Oscar who?\n");
+    if (!fork()) {
+      close(listener_socket);
+      if (say(connect_d, "Internet Knock-Knock Protocol Server\r\nVersion "
+                         "1.0\r\nKnock! Knock!\r\n") != -1) {
+        char response[50];
+        if (read_in(connect_d, response, 14) > 0) {
+          if (strcasecmp("Who's there?", response) == 0) {
+            if (say(connect_d, "Oscar\r\n") != -1) {
+              if (read_in(connect_d, response, 12) >= 0) {
+                if (strcasecmp("Oscar who?", response) == 0) {
+                  say(connect_d,
+                      "Oscar silly question, you get a silly answer\r\n");
+                } else
+                  say(connect_d, "You should say: Oscar who?\n");
+              }
             }
+          } else {
+            say(connect_d, "You should say: Who's there?\n");
           }
-        } else {
-          say(connect_d, "You should say: Who's there?\n");
         }
+      } else {
+        close(connect_d);
+        error("Can't send");
       }
-    } else {
       close(connect_d);
-      error("Can't send");
+      return 0;
     }
     close(connect_d);
   }
