@@ -43,8 +43,10 @@ int say(int socket, char *s) {
 }
 
 int read_in(int socket, char *buf, int len) {
-  if (len < 2)
+  if (len < 2) {
+    buf[0] = '\0';
     return 0;
+  }
 
   int input_left = len;
   int received_chars = 0;
@@ -65,7 +67,6 @@ int read_in(int socket, char *buf, int len) {
 
 int listener_d;
 
-// TODO: Properly handle this
 void handle_shutdown(int sig) {
   if (listener_d)
     close(listener_d);
